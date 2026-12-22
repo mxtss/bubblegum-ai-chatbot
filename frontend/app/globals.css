@@ -1,0 +1,145 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =====================================
+   BUBBLEGUM MODE — DEFAULT
+===================================== */
+
+:root,
+:root[data-theme="bubblegum"] {
+  color-scheme: light;
+
+  --raspberry: 50 16 47;
+  --dusty-rose: 116 51 79;
+  --bubblegum: 244 143 203;
+  --accent-blue: 114 153 197;
+
+  --ink: 50 16 47;
+  --canvas: 244 143 203;
+  --surface: 255 241 248;
+  --surface-secondary: 242 222 234;
+  --border: 225 177 207;
+
+  --text-primary: 50 16 47;
+  --text-secondary: 116 83 106;
+}
+
+/* =====================================
+   LIGHT MODE
+===================================== */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --raspberry: 50 16 47;
+  --dusty-rose: 116 51 79;
+  --bubblegum: 244 143 203;
+  --accent-blue: 82 126 177;
+
+  --ink: 50 16 47;
+  --canvas: 255 255 255;
+  --surface: 250 250 252;
+  --surface-secondary: 243 243 247;
+  --border: 225 225 232;
+
+  --text-primary: 35 35 43;
+  --text-secondary: 105 105 118;
+}
+
+/* =====================================
+   DARK MODE
+===================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --raspberry: 50 16 47;
+  --dusty-rose: 116 51 79;
+  --bubblegum: 244 143 203;
+  --accent-blue: 114 153 197;
+
+  --ink: 248 241 247;
+  --canvas: 27 25 31;
+  --surface: 38 35 43;
+  --surface-secondary: 49 45 55;
+  --border: 72 65 77;
+
+  --text-primary: 248 241 247;
+  --text-secondary: 184 174 187;
+}
+
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: rgb(var(--canvas));
+  color: rgb(var(--text-primary));
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: rgb(var(--bubblegum) / 35%);
+  color: rgb(var(--text-primary));
+}
+
+
+
+/* bubblegumAI typing indicator */
+
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 15px;
+}
+
+.typing-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #74334F;
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
