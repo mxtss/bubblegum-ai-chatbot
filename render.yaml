@@ -19,6 +19,8 @@ services:
         value: ai_chatbot
       - key: FRONTEND_ORIGIN
         sync: false
+      - key: AI_PROVIDER
+        value: groq
       - key: AI_BASE_URL
         value: https://api.groq.com/openai/v1
       - key: AI_MODEL
