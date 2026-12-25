@@ -2,6 +2,7 @@ services:
   - type: web
     name: bubblegum-ai-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn --worker-class gthread --workers 1 --threads 100 --bind 0.0.0.0:$PORT run:app
