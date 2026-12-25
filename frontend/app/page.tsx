@@ -1,7 +1,9 @@
-
+﻿
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { io, type Socket } from "socket.io-client";
 import AuthPanel from "@/components/AuthPanel";
 import { apiRequest } from "@/lib/api";
@@ -90,144 +92,96 @@ function formatMessageDateTime(timestamp: string) {
   }).format(date);
 }
 
-function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
-  const tokenPattern = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|`[^`\n]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|_[^_\n]+_)/g;
-  const parts = text.split(tokenPattern);
-
-  return parts.map((part, index) => {
-    const key = `${keyPrefix}-${index}`;
-    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
-
-    if (linkMatch) {
-      return (
-        <a
-          key={key}
-          href={linkMatch[2]}
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-[#F48FCB] underline-offset-2"
-        >
-          {linkMatch[1]}
-        </a>
-      );
-    }
-
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return (
-        <code key={key} className="rounded bg-[rgb(var(--surface-secondary))] px-1.5 py-0.5 font-mono text-[0.9em]">
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-
-    if ((part.startsWith("**") && part.endsWith("**")) || (part.startsWith("__") && part.endsWith("__"))) {
-      return <strong key={key}>{part.slice(2, -2)}</strong>;
-    }
-
-    if ((part.startsWith("*") && part.endsWith("*")) || (part.startsWith("_") && part.endsWith("_"))) {
-      return <em key={key}>{part.slice(1, -1)}</em>;
-    }
-
-    return part;
-  });
-}
-
 function MessageContent({ content }: { content: string }) {
-  const lines = content.split("\n");
-  const blocks: ReactNode[] = [];
-  let paragraph: string[] = [];
-  let listItems: { ordered: boolean; text: string }[] = [];
+  return (
+    <div className="space-y-3 break-words text-sm leading-7">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: ({ children }) => (
+            <h2 className="text-xl font-bold mt-4 mb-2">{children}</h2>
+          ),
+          h2: ({ children }) => (
+            <h3 className="text-lg font-bold mt-4 mb-2">{children}</h3>
+          ),
+          h3: ({ children }) => (
+            <h4 className="text-base font-semibold mt-3 mb-2">{children}</h4>
+          ),
+          p: ({ children }) => <p className="mb-2">{children}</p>,
+          strong: ({ children }) => (
+            <strong className="font-bold text-[rgb(var(--text-primary))]">
+              {children}
+            </strong>
+          ),
+          ul: ({ children }) => (
+            <ul className="list-disc space-y-1 pl-6 my-2">{children}</ul>
+          ),
+          ol: ({ children }) => (
+            <ol className="list-decimal space-y-1 pl-6 my-2">{children}</ol>
+          ),
+          li: ({ children }) => <li className="pl-1">{children}</li>,
+          blockquote: ({ children }) => (
+            <blockquote className="border-l-4 border-[#F48FCB] pl-4 italic my-3">
+              {children}
+            </blockquote>
+          ),
+          a: ({ href, children }) => (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#F48FCB] underline underline-offset-2"
+            >
+              {children}
+            </a>
+          ),
+          table: ({ children }) => (
+            <div className="my-4 w-full overflow-x-auto rounded-lg border border-[rgb(var(--border))]">
+              <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                {children}
+              </table>
+            </div>
+          ),
+          thead: ({ children }) => (
+            <thead className="bg-[rgb(var(--surface-secondary))]">
+              {children}
+            </thead>
+          ),
+          th: ({ children }) => (
+            <th className="border border-[rgb(var(--border))] px-3 py-2 font-semibold">
+              {children}
+            </th>
+          ),
+          td: ({ children }) => (
+            <td className="border border-[rgb(var(--border))] px-3 py-2 align-top">
+              {children}
+            </td>
+          ),
+          pre: ({ children }) => (
+            <pre className="my-3 overflow-x-auto rounded-lg bg-[#32102F] p-4 text-xs leading-6 text-[#FFF1F8]">
+              {children}
+            </pre>
+          ),
+          code: ({ children, className }) => {
+            const isBlock = Boolean(className);
 
-  function flushParagraph() {
-    if (paragraph.length === 0) return;
-
-    blocks.push(
-      <p key={`paragraph-${blocks.length}`}>
-        {renderInlineMarkdown(paragraph.join(" "), `paragraph-${blocks.length}`)}
-      </p>
-    );
-    paragraph = [];
-  }
-
-  function flushList() {
-    if (listItems.length === 0) return;
-
-    const ordered = listItems[0].ordered;
-    const ListTag = ordered ? "ol" : "ul";
-    blocks.push(
-      <ListTag
-        key={`list-${blocks.length}`}
-        className={ordered ? "list-decimal space-y-1 pl-5" : "list-disc space-y-1 pl-5"}
+            return isBlock ? (
+              <code className="font-mono">{children}</code>
+            ) : (
+              <code className="rounded bg-[rgb(var(--surface-secondary))] px-1.5 py-0.5 font-mono text-[0.9em]">
+                {children}
+              </code>
+            );
+          },
+          hr: () => (
+            <hr className="my-4 border-[rgb(var(--border))]" />
+          )
+        }}
       >
-        {listItems.map((item, index) => (
-          <li key={`list-item-${index}`}>
-            {renderInlineMarkdown(item.text, `list-${blocks.length}-${index}`)}
-          </li>
-        ))}
-      </ListTag>
-    );
-    listItems = [];
-  }
-
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    const fenceMatch = line.match(/^```(.*)$/);
-
-    if (fenceMatch) {
-      flushParagraph();
-      flushList();
-      const codeLines: string[] = [];
-      index += 1;
-
-      while (index < lines.length && !lines[index].startsWith("```")) {
-        codeLines.push(lines[index]);
-        index += 1;
-      }
-
-      blocks.push(
-        <pre key={`code-${blocks.length}`} className="overflow-x-auto rounded-lg bg-[#32102F] p-4 text-xs leading-6 text-[#FFF1F8]">
-          <code className="font-mono">{codeLines.join("\n")}</code>
-        </pre>
-      );
-      continue;
-    }
-
-    const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
-    if (headingMatch) {
-      flushParagraph();
-      flushList();
-      const HeadingTag = headingMatch[1].length === 1 ? "h3" : "h4";
-      blocks.push(
-        <HeadingTag key={`heading-${blocks.length}`} className="font-semibold">
-          {renderInlineMarkdown(headingMatch[2], `heading-${blocks.length}`)}
-        </HeadingTag>
-      );
-      continue;
-    }
-
-    const listMatch = line.match(/^\s*(?:[-*+]\s+|(\d+)\.\s+)(.+)$/);
-    if (listMatch) {
-      flushParagraph();
-      const ordered = Boolean(listMatch[1]);
-      if (listItems.length > 0 && listItems[0].ordered !== ordered) flushList();
-      listItems.push({ ordered, text: listMatch[2] });
-      continue;
-    }
-
-    if (!line.trim()) {
-      flushParagraph();
-      flushList();
-      continue;
-    }
-
-    flushList();
-    paragraph.push(line.trim());
-  }
-
-  flushParagraph();
-  flushList();
-
-  return <div className="space-y-3">{blocks}</div>;
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
 }
 
 export default function Home() {
@@ -649,7 +603,7 @@ export default function Home() {
           onClick={newChat}
           className="flex items-center gap-2 rounded-lg border border-white/25 px-3 py-3 text-left text-sm font-medium transition hover:border-[#F48FCB] hover:bg-white/5"
         >
-          <span className="text-lg">＋</span>
+          <span className="text-lg">ï¼‹</span>
           New conversation
         </button>
 
@@ -855,7 +809,7 @@ export default function Home() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         {item.attachments.map(attachment => (
                           <span key={attachment.name} className="rounded-md bg-[rgb(var(--surface-secondary))] px-2 py-1 text-xs opacity-80">
-                            📎 {attachment.name}
+                            ðŸ“Ž {attachment.name}
                           </span>
                         ))}
                       </div>
@@ -889,7 +843,7 @@ export default function Home() {
                               : "opacity-50 hover:bg-[rgb(var(--surface-secondary))] hover:opacity-100"
                           }`}
                         >
-                          👍
+                          ðŸ‘
                         </button>
                         <button
                           type="button"
@@ -903,7 +857,7 @@ export default function Home() {
                               : "opacity-50 hover:bg-[rgb(var(--surface-secondary))] hover:opacity-100"
                           }`}
                         >
-                          👎
+                          ðŸ‘Ž
                         </button>
                       </div>
                     )}
@@ -971,7 +925,7 @@ export default function Home() {
             <div className="flex items-end gap-3 rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--canvas))] p-2 transition focus-within:border-[#F48FCB]">
 
               <label className="cursor-pointer rounded-lg px-2 py-3 text-lg text-[rgb(var(--text-secondary))] transition hover:bg-[rgb(var(--surface-secondary))]" aria-label="Attach an image or PDF">
-                📎
+                ðŸ“Ž
                 <input
                   type="file"
                   accept="image/*,application/pdf"
