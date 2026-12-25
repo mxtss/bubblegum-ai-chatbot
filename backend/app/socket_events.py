@@ -82,6 +82,7 @@ def handle_chat_send(data):
 
     socketio.start_background_task(
         run_chat_request,
+        current_app._get_current_object(),
         user_id,
         message,
         conversation_id,
@@ -104,8 +105,44 @@ def handle_chat_stop(data):
             cancel_event.set()
 
 
-def run_chat_request(user_id, message, conversation_id, category, attachments, request_id, cancel_event, client_id):
+def run_chat_request(
+    app,
+    user_id,
+    message,
+    conversation_id,
+    category,
+    attachments,
+    request_id,
+    cancel_event,
+    client_id,
+):
+    # Socket.IO background tasks run outside the originating request context.
+    # Push an app context so services can safely read current_app.config.
+    with app.app_context():
+        _run_chat_request(
+            user_id,
+            message,
+            conversation_id,
+            category,
+            attachments,
+            request_id,
+            cancel_event,
+            client_id,
+        )
+
+
+def _run_chat_request(
+    user_id,
+    message,
+    conversation_id,
+    category,
+    attachments,
+    request_id,
+    cancel_event,
+    client_id,
+):
     logger.info("CHAT PROCESSING STARTED request_id=%s", request_id)
+
     def emit_chunk(chunk):
         socketio.emit("chat:chunk", {"request_id": request_id, "content": chunk}, to=client_id)
 
