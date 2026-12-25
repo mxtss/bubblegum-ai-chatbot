@@ -39,6 +39,7 @@ def handle_connect(auth):
 
 @socketio.on("chat:send")
 def handle_chat_send(data):
+    logger.info("CHAT EVENT RECEIVED from client %s", request.sid)
     user_id = session.get("user_id")
     if not user_id or session.get("expires_at", 0) <= time.time():
         emit("chat:error", {"error": "Your session expired. Please sign in again."})
@@ -104,10 +105,12 @@ def handle_chat_stop(data):
 
 
 def run_chat_request(user_id, message, conversation_id, category, attachments, request_id, cancel_event, client_id):
+    logger.info("CHAT PROCESSING STARTED request_id=%s", request_id)
     def emit_chunk(chunk):
         socketio.emit("chat:chunk", {"request_id": request_id, "content": chunk}, to=client_id)
 
     try:
+        logger.info("Calling AI provider for request_id=%s", request_id)
         result = process_chat(
             user_id,
             message,
@@ -131,6 +134,13 @@ def run_chat_request(user_id, message, conversation_id, category, attachments, r
     except PyMongoError:
         logger.exception("Database error while processing socket chat request")
         socketio.emit("chat:error", {"request_id": request_id, "error": "Database operation failed"}, to=client_id)
+    except Exception:
+        logger.exception("UNEXPECTED CHAT ERROR")
+        socketio.emit(
+            "chat:error",
+            {"request_id": request_id, "error": "An unexpected server error occurred."},
+            to=client_id,
+        )
     finally:
         with active_requests_lock:
             active_requests.pop((user_id, request_id), None)
