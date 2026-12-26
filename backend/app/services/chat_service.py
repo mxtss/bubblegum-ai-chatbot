@@ -106,7 +106,25 @@ def process_chat(user_id, message, conversation_id=None, category="general", att
         {"conversation_id": conversation_id, "user_id": user_id}
     ).sort("created_at", -1).limit(12))
     history.reverse()
-    prompt_messages = [{"role": item["role"], "content": item["content"]} for item in history]
+    system_prompt = """You are bubblegumAI, a helpful, friendly, and intelligent AI assistant.
+    RESPONSE FORMATTING RULES:
+    - Use clear, well-structured Markdown.
+    - Use headings and bullet points when they improve readability.
+    - For tables, ALWAYS put each row on a separate line.
+    - Always include a Markdown separator row in tables.
+    - Never compress an entire Markdown table into one line.
+    - Use fenced code blocks with the correct programming language for code.
+    - Preserve Unicode characters correctly, including accents, symbols and punctuation.
+    - Do not replace special characters with corrupted text.
+    - Keep answers natural, accurate, and easy to understand.
+    """
+    prompt_messages = [
+        {"role": "system", "content": system_prompt},
+        *[
+            {"role": item["role"], "content": item["content"]}
+            for item in history
+        ],
+    ]
     if attachment_parts:
         latest_content = [{"type": "text", "text": message}]
         for part in attachment_parts:

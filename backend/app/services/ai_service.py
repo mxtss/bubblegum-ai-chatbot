@@ -35,7 +35,9 @@ def generate_reply_stream(messages, should_stop=None):
             stream=True,
         ) as response:
             response.raise_for_status()
-            for line in response.iter_lines(decode_unicode=True):
+            for line in response.iter_lines(decode_unicode=False):
+                if line:
+                    line = line.decode("utf-8")
                 if should_stop and should_stop():
                     raise AIResponseCancelled()
                 if not line:
