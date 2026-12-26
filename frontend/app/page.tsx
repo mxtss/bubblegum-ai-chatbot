@@ -809,7 +809,7 @@ export default function Home() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         {item.attachments.map(attachment => (
                           <span key={attachment.name} className="rounded-md bg-[rgb(var(--surface-secondary))] px-2 py-1 text-xs opacity-80">
-                            ðŸ“Ž {attachment.name}
+                            {String.fromCodePoint(128206)} {attachment.name}
                           </span>
                         ))}
                       </div>
@@ -925,7 +925,7 @@ export default function Home() {
             <div className="flex items-end gap-3 rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--canvas))] p-2 transition focus-within:border-[#F48FCB]">
 
               <label className="cursor-pointer rounded-lg px-2 py-3 text-lg text-[rgb(var(--text-secondary))] transition hover:bg-[rgb(var(--surface-secondary))]" aria-label="Attach an image or PDF">
-                ðŸ“Ž
+                {String.fromCodePoint(128206)}
                 <input
                   type="file"
                   accept="image/*,application/pdf"
