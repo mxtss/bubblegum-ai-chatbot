@@ -843,7 +843,7 @@ export default function Home() {
                               : "opacity-50 hover:bg-[rgb(var(--surface-secondary))] hover:opacity-100"
                           }`}
                         >
-                          ðŸ‘
+                          👍
                         </button>
                         <button
                           type="button"
@@ -857,7 +857,7 @@ export default function Home() {
                               : "opacity-50 hover:bg-[rgb(var(--surface-secondary))] hover:opacity-100"
                           }`}
                         >
-                          ðŸ‘Ž
+                          👎
                         </button>
                       </div>
                     )}
@@ -1028,3 +1028,4 @@ export default function Home() {
     </main>
   );
 }
+
